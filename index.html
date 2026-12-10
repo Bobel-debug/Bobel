@@ -1,1 +1,252 @@
 
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Шутки про наших</title>
+<style>
+    body {
+        margin: 0;
+        padding: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        background-color: #111111;
+        color: white;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        flex-direction: column;
+        position: relative;
+    }
+
+    .buttons-container {
+        display: flex;
+        gap: 15px; 
+        flex-wrap: wrap; 
+        justify-content: center;
+        padding: 20px;
+        max-width: 600px;
+    }
+
+    .main-btn {
+        background: linear-gradient(135deg, #0047AB, #1E90FF);
+        border: none;
+        color: white;
+        padding: 15px 30px;
+        font-size: 20px;
+        font-weight: 800;
+        border-radius: 20px;
+        cursor: pointer;
+        box-shadow: 0 10px 20px rgba(30, 144, 255, 0.3);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .main-btn:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 30px rgba(30, 144, 255, 0.5);
+    }
+
+    .main-btn:active {
+        transform: scale(0.95);
+    }
+
+    .modal {
+        position: fixed;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: rgba(0, 0, 0, 0.85);
+        backdrop-filter: blur(5px);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.3s ease;
+        padding: 20px;
+    }
+
+    .modal.active {
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    .card {
+        background: #1C1C1E; 
+        border: 1px solid #333;
+        padding: 30px;
+        border-radius: 25px;
+        max-width: 350px;
+        width: 100%;
+        text-align: center;
+        position: relative;
+        transform: translateY(20px);
+        transition: transform 0.3s ease;
+    }
+
+    .modal.active .card {
+        transform: translateY(0);
+    }
+
+    .card-title {
+        color: #1E90FF; 
+        font-size: 16px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 15px;
+    }
+
+    .joke-text {
+        font-size: 20px;
+        font-weight: 600;
+        line-height: 1.4;
+    }
+
+    .close-btn {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        background: #333;
+        border: none;
+        color: white;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        font-size: 16px;
+        cursor: pointer;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .close-btn:hover {
+        background: #444;
+    }
+
+    .author-credit {
+        position: absolute;
+        bottom: 20px;
+        font-size: 12px;
+        color: rgba(255, 255, 255, 0.4);
+        letter-spacing: 1px;
+        font-weight: 500;
+    }
+</style>
+</head>
+<body>
+
+    <div class="buttons-container" id="buttons-container">
+        <!-- Кнопки генерируются тут -->
+    </div>
+
+    <div class="author-credit">создал Бобель Даниил</div>
+
+    <div class="modal" id="modal">
+        <div class="card">
+            <button class="close-btn" id="close-btn">✕</button>
+            <div class="card-title" id="card-title">Шутка</div>
+            <div class="joke-text" id="joke-text">Текст шутки...</div>
+        </div>
+    </div>
+
+<script>
+    // --- БАЗА ДАННЫХ С ШУТКАМИ ---
+    const friendsData = {
+        "Захар": [
+            "Зоха настолько суров, что страпон он носит просто как шляпу, для стиля.",
+            "Захар — король страпона. У него даже есть трон... но мы не скажем где он находится.",
+            "Зоха такой крутой, что когда он проходит мимо зеркала, оно само извиняется, что не может отразить такую красоту.",
+            "— Захар, ты гомосексуал? — Нет, я просто очень сильно люблю себя, а это уже другая история.",
+            "БРУДА! Где мой супер страпон?! — Захар, на уроке химии мы используем пробирки, сядь на место."
+        ],
+        "Женя": [
+            "— Почему Женю называют Женьковским? — Потому что он такой же вечный и неразрушимый, как панельки.",
+            "Женя привет. Женя — это не имя, это состояние души, когда ты просто существуешь.",
+            "Женя — царь бабушек. Его боятся даже те, кто сидит на лавочке и семечки лузгает.",
+            "Вова Саладков — это не человек, это салат, который Женя заказал в столовой и не смог доесть.",
+            "😡😭🥰 — это полный спектр эмоций Жени, когда он видит, что в столовой закончились пирожки."
+        ],
+        "Ваня": [
+            "Ваня — не Сникерс, Ваня — сникерсина. Он быстро съедается и не оставляет следов.",
+            "Ваня — любитель сосисок в анусе. Ну а что вы хотели? Он просто очень любит эксперименты с едой.",
+            "Пошел нахуй с сайта! — сказал Ваня и остался здесь навсегда, потому что сайт — это его дом.",
+            "Ларп дота челендж: Ваня пытается доказать, что он умеет играть на Мипо, но у него выходит только на Кристал Мейден.",
+            "Эвэаэаэаэааэ — это не случайный набор букв, это крик Вани, когда он заходит в лобби врагов."
+        ],
+        "Миша": [
+            "Миша — сельский газявник. У него есть бензопила, корова и огромная любовь к родине.",
+            "Миша любит картофель. Настолько, что у него дома вместо обоев фотографии картошки.",
+            "— Да у меня лагае! — кричит Миша, когда его спрашивают, почему он не сделал домашку по математике.",
+            "Питбайк пердит — значит всё по красоте. Миша сдал экзамен на права и уже готов покорять бездорожье.",
+            "Очкарик в попе шарик. Это не диагноз, это просто Миша пытается надуть шарик через очки. 🤣"
+        ],
+        "Давид": [
+            "Болна болна — это не болезнь, это состояние Давида, когда он понял, что забыл физкультурную форму.",
+            "Галдаааа — крик Давида, когда он понял, что на контрольной ему попался билет с вопросом, который он не учил.",
+            "Нинада... Нинада делать домашку, сказал Давид, и получил пару. Теперь сидит и грустит.",
+            "Воздух воздух — это Давид пытается вздохнуть после того, как сдал нормативы по бегу.",
+            "Коч Коч братан — так Давид приветствует своих пацанов, когда заходит в класс после летних каникул."
+        ],
+        "Семен": [
+            "Семен — это 150. 150 сантиметров обаяния и 150 килограмм проблем.",
+            "Семен — любитель сракатана Янины. Он даже сделал себе футболку с его изображением.",
+            "Бруда Бруда молоко… — это не рецепт коктейля, это Семен пытается объяснить, что он забыл купить хлеб.",
+            "Семен — создатель кухни в другой вселенной. В нашей он просто разогревает макароны в микроволновке.",
+            "Будешь ванять — Семен так говорит, когда кто-то пытается его переспорить. Результат: Семен всегда прав."
+        ],
+        "Даник": [
+            "Даник не толстый, у него просто кость широкая. И еще 10 килограмм 'широкой кости'.",
+            "Даник — СУПЕР ТОЛСТЫЙ. Но не потому что он много ест, а потому что он вмещает в себя всю мудрость мира.",
+            "Даник — МЕГА СУПЕР ТОЛСТЫЙ. Он настолько большой, что когда падает, начинается землетрясение в 3 балла.",
+            "Даник — СУПЕР МЕГА ОЧЕНЬ ТОЛСТЫЙ. Это не оскорбление, это просто констатация факта его величия.",
+            "Даник ушел в Ларп. Он сейчас настолько вжился в роль, что даже не понимает, где реальность, а где его фантазии."
+        ]
+    };
+
+    let jokeIndices = {};
+    for (let name in friendsData) {
+        jokeIndices[name] = 0; 
+    }
+
+    const container = document.getElementById("buttons-container");
+    const modal = document.getElementById("modal");
+    const cardTitle = document.getElementById("card-title");
+    const jokeText = document.getElementById("joke-text");
+    const closeBtn = document.getElementById("close-btn");
+
+    for (let name in friendsData) {
+        let btn = document.createElement("button");
+        btn.className = "main-btn";
+        btn.innerText = name;
+        
+        btn.onclick = () => {
+            let jokes = friendsData[name];
+            let currentIndex = jokeIndices[name];
+            
+            cardTitle.innerText = `Шутка про ${name}`;
+            jokeText.innerText = jokes[currentIndex];
+            
+            modal.classList.add("active");
+
+            jokeIndices[name]++;
+            
+            if (jokeIndices[name] >= jokes.length) {
+                jokeIndices[name] = 0;
+            }
+        };
+        
+        container.appendChild(btn);
+    }
+
+    closeBtn.onclick = () => {
+        modal.classList.remove("active");
+    };
+
+    modal.onclick = (e) => {
+        if (e.target === modal) {
+            modal.classList.remove("active");
+        }
+    };
+</script>
+</body>
+</html>
